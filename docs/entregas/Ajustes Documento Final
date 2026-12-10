@@ -1,0 +1,104 @@
+Ajustes Documento Final:
+
+    Ajustes Gerais:
+        - Na equipe o nome Vinícius vai ser alterado para "Marcos Vinícius";
+        - Remover o símbolo † marca as decisões de todo o documento, que só entraram no produto depois do primeiro código;
+        - Organizar o documento por Ciclo de vida do software (Planejamento, Concepção, Levantamento, Técnica, Execução, Controle, Encerramento);
+        - Reavaliar a maneira de contexto e reajustar as Informações onde é mencionado que a equipe esta aprendendo e sem menção de IA, sendo mais direto.
+        -
+        - Remover o topico 16 Considerações Finais;
+
+        -
+
+    Ajustes por paginas:
+        - Pagina: 1 -> Capa;
+        - O que alterar: Versão 1.0;
+        - Qual a mudança: Versão 2.0;
+
+        - Pagina: 2 -> Controle de Versão;
+        - O que alterar: Tabela do Controle de versão;
+        - Qual a mudança:  Troca o valor da versões 0.1 para 1.0; Organização por Ciclo de vida do software (Planejamento, Concepção, Levantamento, Técnica, Execução, Controle, Encerramento). ex: Versão (1.0) - Etapa (Planejamento) - Data (01/09) - Descrição (Detalhamento dos documentos do cilo de Planejamento: kick-oof...)
+
+        - Pagina: 2 -> Controle de Versão;
+        - O que alterar: Entrega do documento pré-banca;
+        - Qual a mudança: Remover documentos pré-banca; Todas as referencias a pré-banca serão removidas;
+
+        - Pagina: 7 -> Introdução;
+        - O que alterar: Informação de documento;
+        - Qual a mudança: Remover Informação sobre: "Documento de consolidação — reúne as 19 entregas do Cronograma de Entregas – 2026, de 01/09/2026 a 24/11/2026.";
+
+        - Pagina: 7 -> Introdução;
+        - O que alterar: Paragrafos do topico 1.1 Propósito deste documento;
+        - Qual a mudança: Resumir os 2 paragrafos e ser mais direto ao ponto;
+
+        - Pagina: 8 -> 1.3 Base usada para esta consolidação;
+        - O que alterar: Base usada para esta consolidação;
+        - Qual a mudança: Remover esse topico;
+
+        - Pagina: 8 -> 1.4 Linha do tempo das entregas;
+        - O que alterar: Tabela linha do tempor das entregas;
+        - Qual a mudança: Organização por Ciclo de vida do software;
+
+        - Pagina: 13 -> 2.7 Equipe e cronograma macro;
+        - O que alterar: Mudança no papel dos integrantes;
+        - Qual a mudança: Luiz Orlando (Documentação), José Renato (Documentação), Vinícius (UX/UI, teste);
+
+        - Pagina: 13 -> 2.8 Forma de trabalho;
+        - O que alterar: Método - sprint 3; Definição de pronto;
+        - Qual a mudança: Remover a sprint 3 (Capitulo 14); Remover o topico de Definição de pronto;
+
+        - Pagina: 14 -> 2.10 Riscos iniciais;
+        - O que alterar: Todas as Informações que mencionan a interação com IA;
+        - Qual a mudança: As Informações que mencionam IA devem ser removidas;
+
+        - Pagina: 14 -> 2.11 Sprint Backlog da Sprint 1;
+        - O que alterar: primeiro paragrafo sobre o Backlog;
+        - Qual a mudança: Deixar mais facil de ler usando topicos;
+
+        - Pagina: 17 -> 2.11.6 Acompanhamento;
+        - O que alterar: primeiro paragrafo sobre Acompanhamento;
+        - Qual a mudança: remover o paragrafo;
+
+        - Pagina: 17 -> 2.12.1 O que é o MVP e hipótese a validar;
+        - O que alterar: MVP (Minimum Viable Product) é a menor versão do produto que já resolve o problema de verdade e permite aprender com o uso; O primeiro código do projeto previa um MVP mais enxuto: login só com Google, uma turma fixa por formando, sem administrador master e sem hospedagem definida. A revisão de 26/09 incorporou as decisões marcadas com †.;
+        - Qual a mudança: Remover;
+
+        - Pagina: 19 -> 2.12.5 Definição de pronto e métricas de sucesso;
+        - O que alterar: Em 26/09/2026, os 12 itens do MVP estavam implementados e conferidos no navegador. O capítulo 8 traz as evidências.;
+        - Qual a mudança: remover;
+
+        - Pagina: 20 -> 3.2 Justificativa;
+        - O que alterar: Para a equipe, o projeto é a oportunidade de aplicar, em um produto real, desenvolvimento web moderno, banco de dados, autenticação, testes e trabalho colaborativo com Git — e de passar por todas as etapas do ciclo de vida de um software, da concepção à entrega, com documentação em cada marco.;
+        - Qual a mudança: remover;
+
+        - Pagina: 21 -> 3.6 Premissas;
+        - O que alterar: O Cronograma de Entregas – 2026 da disciplina não muda;
+        - Qual a mudança: remover;
+
+        - Pagina: 22 -> 3.8 Custos e recursos;
+        - O que alterar: na coluna de custa: 4 integrantes, horas do curso;
+        - Qual a mudança: remover "horas do curso";
+
+        - Pagina: 23 -> 4 visão do produto;
+        - O que alterar: Paragrafo;
+        - Qual a mudança: Remove;
+
+        - Pagina: 26 -> 5.1 Papéis da equipe (Scrum);
+        - O que alterar: Product Owner (PO) e o Scrum Master (SM);
+        - Qual a mudança: Product Owner (PO) será Luiz Orlando e o Scrum Master (SM) Luanderson;
+
+        - Pagina:37 -> 6.12 Matriz de rastreabilidade;
+        - O que alterar: Os requisitos deixados para o futuro no momento desta entrega — tema escuro, edição de pergunta, ocultar perguntas do catálogo padrão, imagem de fornecedor, integração contínua e testes em aparelhos reais — formaram os itens G1 a G7 do backlog. Todos foram tratados na Sprint 2 (capítulo 13);
+        - Qual a mudança: remove;
+
+        - Pagina: 43 -> 7.9.2 Estratégia de ramos
+        - O que alterar: Na Sprint 1, todo o trabalho foi feito em main . O documento recomendou, a partir da Sprint 2, o fluxo com ramos curtos e Pull Request — recomendação adotada em 27/10/2026 (capítulo 11).;
+        - Qual a mudança: Remover;
+
+        - Pagina: 44 -> 7.9.3 Convenção de commits
+        - O que alterar: Até 26/09/2026, o histórico tinha 19 feat , 5 docs , 5 chore , 1 fix , 1 test e o commit inicial do gerador. As regras são: um commit = uma ideia; nunca commitar sem rodar npm run typecheck e npm test ; nunca commitar segredos; e escrever mensagens que expliquem o que mudou e por quê.;
+        - Qual a mudança: Remover;
+
+        - Pagina: 44 -> 7.9.5 Situação e recomendações
+        - O que alterar: 7.9.5 Situação e recomendações;
+        - Qual a mudança: Remover o topico;

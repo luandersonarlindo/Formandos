@@ -20,6 +20,15 @@ Documentos do *Cronograma de Entregas – 2026*, do início do projeto até o fe
 
 São **19 documentos** de entrega, cada um em Markdown, PDF e Word. O ciclo do cronograma fecha em 24/11/2026.
 
+## Documentação Final
+
+A [Documentação Final](Documenta%C3%A7%C3%A3o%20Final/Documenta%C3%A7%C3%A3o%20Final.md) junta as 19 entregas em um só volume (versão 2.0, PDF de 92 páginas e versão em Word), no modelo visual do *Termo de Abertura* do Licita.AI: capa da Unifacol, controle de versão por etapa, sumário com páginas, uma introdução que apresenta o produto (o problema, o que ele faz e seis telas do ramo `main`, em `telas/`), um capítulo por etapa do ciclo de vida (Planejamento, Concepção, Levantamento, Técnica, Execução, Controle e Encerramento) e anexos de segurança, design system e implantação. O texto descreve a versão publicada do produto (ramo `main`, na Vercel com o Neon) e usa as versões revisadas de `revisados/`.
+
+```bash
+node scripts/docs/gerar-documentacao-final.mjs            # PDF e .docx
+node scripts/docs/gerar-documentacao-final.mjs --sem-doc  # só o PDF
+```
+
 ## Pendências para o grupo preencher
 
 Marcados nos documentos com `⟨a definir⟩`:
