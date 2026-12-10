@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gráficos na prática · ADR-0027 · Formandos</title>
+<style>
+  :root {
+    color-scheme: light;
+    --pagina: #f9f9f9;
+    --superficie: #ffffff;
+    --texto: #191919;
+    --texto-2: #5c5c5c;
+    --borda: rgba(11,11,11,0.10);
+    --grade: #e7e7e7;
+    --eixo: #c2c2c2;
+    --trilho: #e7e7e7;
+    --serie: #2a6fc9;          /* --viz-serie-1 do site, tema claro */
+    --serie-hover: #1b5aab;
+    --apagado: #b5b5b5;
+    --bom: #006c10;
+    --ruim: #b42324;
+    --destaque: #eef3fb;
+    --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#008a17;
+  }
+  :root[data-tema="escuro"] {
+    color-scheme: dark;
+    --pagina: #0b0b0b;
+    --superficie: #191919;
+    --texto: #efefef;
+    --texto-2: #a8a8a8;
+    --borda: rgba(255,255,255,0.10);
+    --grade: #303030;
+    --eixo: #474747;
+    --trilho: #303030;
+    --serie: #3987e5;          /* --viz-serie-1 do site, tema escuro */
+    --serie-hover: #6aabf1;
+    --apagado: #5a5a5a;
+    --bom: #53c556;
+    --ruim: #eb6263;
+    --destaque: #16233a;
+    --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--pagina); color: var(--texto);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  header.topo { display: flex; justify-content: space-between; gap: 16px; align-items: start; flex-wrap: wrap; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.3rem; margin: 0 0 4px; }
+  h3 { font-size: 1rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  p { margin: 0 0 12px; }
+  .sub { color: var(--texto-2); }
+  .mensagem {
+    display: inline-block; background: var(--destaque); border-radius: 8px;
+    padding: 6px 12px; margin: 6px 0 16px; font-weight: 500;
+  }
+  section.bloco { margin-top: 40px; }
+  .num { color: var(--texto-2); font-weight: 600; margin-right: 6px; }
+  .par { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .par { grid-template-columns: 1fr; } }
+  .cartao {
+    background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px;
+    padding: 18px; min-width: 0;
+  }
+  .selo { white-space: nowrap; flex: none; font-size: .8rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+  .selo.evitar { color: var(--ruim); }
+  .selo.usar { color: var(--bom); }
+  .porque { font-size: .9rem; color: var(--texto-2); margin-top: 12px; }
+  .porque strong { color: var(--texto); }
+  button {
+    font: inherit; font-size: .9rem; cursor: pointer; color: var(--texto);
+    background: var(--superficie); border: 1px solid var(--eixo); border-radius: 8px;
+    padding: 8px 14px; min-height: 40px;
+  }
+  button:hover { background: var(--destaque); }
+  button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--serie); outline-offset: 2px; }
+  button.primario { background: var(--serie); color: #fff; border-color: var(--serie); }
+  button.primario:hover { background: var(--serie-hover); }
+  .controles { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+
+  /* Barras horizontais (mesmo desenho do grafico-enquete.tsx) */
+  .barras { display: grid; grid-template-columns: minmax(90px, 38%) 1fr; row-gap: 10px; column-gap: 10px; }
+  .barras .rotulo { font-size: .85rem; text-align: right; align-self: center; overflow-wrap: anywhere; line-height: 1.25; }
+  .barras .linha { position: relative; display: flex; align-items: center; min-height: 28px; border-left: 1px solid var(--eixo); border-radius: 0 4px 4px 0; }
+  .barras .linha:hover, .barras .linha:focus-visible { background: color-mix(in oklch, var(--grade) 60%, transparent); }
+  .barras .barra { height: 20px; background: var(--serie); border-radius: 0 4px 4px 0; transition: width .45s ease; flex: none; }
+  .barras .barra.apagada { background: var(--apagado); }
+  .barras .valor { font-size: .8rem; margin-left: 6px; white-space: nowrap; color: var(--texto); font-variant-numeric: tabular-nums; }
+  .eixo-nota { font-size: .78rem; color: var(--texto-2); margin-top: 8px; }
+
+  .dica {
+    position: fixed; pointer-events: none; z-index: 10; background: var(--superficie);
+    border: 1px solid var(--borda); border-radius: 8px; padding: 6px 10px; font-size: .85rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,.18); display: none; max-width: 240px;
+  }
+  .dica strong { display: block; font-size: 1rem; }
+
+  .legenda { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: .85rem; }
+  .legenda li { display: flex; align-items: center; gap: 6px; }
+  .legenda .cor { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  svg { display: block; max-width: 100%; height: auto; }
+
+  .tabela { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 12px; }
+  .tabela th, .tabela td { padding: 6px 8px; border-bottom: 1px solid var(--grade); text-align: left; }
+  .tabela td.n, .tabela th.n { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .grande { font-size: 2rem; font-weight: 600; line-height: 1.1; }
+  .grande small { font-size: 1rem; font-weight: 400; color: var(--texto-2); }
+  .progresso { height: 8px; background: var(--trilho); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+  .progresso > div { height: 100%; background: var(--serie); border-radius: 999px; }
+  .indicador { display: block; text-decoration: none; color: inherit; border: 1px solid var(--borda); border-radius: 10px; padding: 12px; background: var(--destaque); }
+  .indicador:hover { border-color: var(--serie); }
+
+  .teste-area { min-height: 330px; }
+  .opcoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .resultado-teste { font-variant-numeric: tabular-nums; }
+  .resultado-teste td, .resultado-teste th { padding: 6px 10px; }
+  .falado { font-family: ui-monospace, monospace; font-size: .82rem; background: var(--pagina); border: 1px solid var(--borda); border-radius: 8px; padding: 10px; margin-top: 10px; }
+  .resumo th { width: 34%; }
+  footer { margin-top: 48px; font-size: .85rem; color: var(--texto-2); }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <div>
+      <p class="sub" style="margin:0">Formandos · ADR-0027 na prática</p>
+      <h1>Não existe gráfico certo para tudo.<br>Existe gráfico certo para a mensagem.</h1>
+      <p class="sub">Cada bloco começa pela pergunta que a pessoa faz à tela. Depois mostra o gráfico a evitar e o que o site usa, lado a lado. Os dados são inventados.</p>
+    </div>
+    <button id="tema" type="button" aria-pressed="false">Tema escuro</button>
+  </header>
+
+  <!-- 1. Teste -->
+  <section class="bloco" aria-labelledby="t1">
+    <h2 id="t1"><span class="num">1</span>Teste você mesmo: pizza ou barras?</h2>
+    <p class="mensagem">Mensagem: “Qual opção a turma prefere, e por quanto?”</p>
+    <p>Cleveland e McGill (1984) mediram que lemos <strong>comprimento</strong> melhor do que <strong>ângulo e área</strong>. Em vez de acreditar, meça. Você vai ver duas enquetes e responder a mesma pergunta: <strong>qual opção ficou em 2º lugar?</strong> A página conta o tempo e diz se acertou.</p>
+    <div class="cartao">
+      <div id="teste" class="teste-area">
+        <button id="comecar" class="primario" type="button">Começar o teste</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Múltipla escolha -->
+  <section class="bloco" aria-labelledby="t2">
+    <h2 id="t2"><span class="num">2</span>Quando a pizza fica errada, e não só difícil</h2>
+    <p class="mensagem">Mensagem: “O que a turma mais pediu?” (enquete de múltipla escolha)</p>
+    <p>50 pessoas responderam e cada uma marcou várias opções. Os percentuais são sobre quem respondeu, então somam <strong id="soma"></strong>. A pizza precisa de um todo de 100% e por isso refaz a conta por conta própria.</p>
+    <div class="par">
+      <div class="cartao">
+        <h3><span class="selo evitar">✕ Evitar</span> Pizza</h3>
+        <div id="pizza-multi"></div>
+        <p class="porque">A pizza diz que <strong>DJ = <span id="dj-pizza"></span></strong> da festa. Isso não existe: é a fatia de DJ dentro de todas as marcações somadas.</p>
+      </div>
+      <div class="cartao">
+        <h3><span class="selo usar">✓ Usar</span> Barras com % de quem respondeu</h3>
+        <div id="barras-multi"></div>
+        <p class="porque"><strong>82% pediram DJ.</strong> Cada barra é lida sozinha, contra a mesma escala. É o que o site faz (<code>src/lib/relatorio.ts:11</code>).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Ordem -->
+  <section class="bloco" aria-labelledby="t3">
+    <h2 id="t3"><span class="num">3</span>Ordenar já responde metade da pergunta</h2>
+    <p class="mensagem">Mensagem: “Quem ganhou?”</p>
+    <p>Opções de buffet não têm ordem natural. Na ordem do catálogo, o olho precisa comparar barra por barra. Ordenada, a vencedora fica em cima e a ordem já é a resposta.</p>
+    <div class="cartao">
+      <div class="controles">
+        <button type="button" id="ordem" aria-pressed="false">Ordenar da mais votada para a menos votada</button>
+        <button type="button" id="ver-tabela" aria-pressed="false">Ver como tabela</button>
+      </div>
+      <div id="barras-ordem"></div>
+      <div id="tabela-ordem" hidden></div>
+      <p class="porque"><strong>O botão “Ver como tabela” existe no site.</strong> O leitor de tela ouve um resumo como o abaixo, que vem do <code>aria-label</code> do gráfico (ADR-0015):</p>
+      <div class="falado" id="falado"></div>
+    </div>
+  </section>
+
+  <!-- 4. Eixo cortado -->
+  <section class="bloco" aria-labelledby="t4">
+    <h2 id="t4"><span class="num">4</span>Barra começa no zero. Sempre.</h2>
+    <p class="mensagem">Mensagem: “A votação foi apertada?”</p>
+    <p>Mesmos números nos dois lados: 52 a 48. Com o eixo começando em 45, a primeira barra parece mais que o dobro da segunda. Correll e outros (2020) mostraram que o exagero continua mesmo para quem sabe que o eixo foi cortado.</p>
+    <div class="par">
+      <div class="cartao">
+        <h3><span class="selo evitar">✕ Evitar</span> Eixo começando em 45</h3>
+        <div id="cortado"></div>
+        <p class="eixo-nota">Eixo de 45 a 52 votos</p>
+      </div>
+      <div class="cartao">
+        <h3><span class="selo usar">✓ Usar</span> Eixo começando em 0</h3>
+        <div id="zero"></div>
+        <p class="eixo-nota">Eixo de 0 a 52 votos: a disputa aparece apertada, como foi</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. X de Y -->
+  <section class="bloco" aria-labelledby="t5">
+    <h2 id="t5"><span class="num">5</span>Um valor perto de uma meta: o número primeiro</h2>
+    <p class="mensagem">Mensagem: “Quanto falta para eu quitar?”</p>
+    <div class="par">
+      <div class="cartao">
+        <h3><span class="selo evitar">✕ Evitar</span> Velocímetro</h3>
+        <div id="velocimetro"></div>
+        <p class="porque">Bonito, mas ocupa espaço e pede para estimar um ângulo. <strong>Quanto falta em reais?</strong> O mostrador não diz. Few criou o bullet graph para substituir isto.</p>
+      </div>
+      <div class="cartao">
+        <h3><span class="selo usar">✓ Usar</span> Número + barra fina (Minha situação)</h3>
+        <p class="sub" style="margin:0">Você pagou</p>
+        <p class="grande">R$ 1.200 <small>de R$ 2.000</small></p>
+        <div class="progresso" role="img" aria-label="60% do total pago"><div style="width:60%"></div></div>
+        <p class="sub" style="font-size:.9rem">Faltam <strong style="color:var(--texto)">R$ 800</strong>. Próxima parcela em 10/01.</p>
+        <p class="porque">O número responde na hora. A barra só reforça “mais da metade”. É uma linha de altura e funciona igual no celular.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Só o número -->
+  <section class="bloco" aria-labelledby="t6">
+    <h2 id="t6"><span class="num">6</span>Às vezes o melhor gráfico é nenhum</h2>
+    <p class="mensagem">Mensagem: “Tem alguma coisa pedindo ação agora?”</p>
+    <div class="par">
+      <div class="cartao">
+        <h3><span class="selo evitar">✕ Evitar</span> Gráfico de uma barra só</h3>
+        <div id="uma-barra"></div>
+        <p class="porque">Uma barra sem nada para comparar não mostra diferença nenhuma. É tinta sem informação.</p>
+      </div>
+      <div class="cartao">
+        <h3><span class="selo usar">✓ Usar</span> Indicador com link (Início da comissão)</h3>
+        <a class="indicador" href="#t6">
+          <span class="sub" style="font-size:.9rem">Dúvidas sem resposta</span><br>
+          <span class="grande">3</span>
+        </a>
+        <p class="porque">Sem total, sem barra. O número leva à tela onde se resolve. Quando existe um total (“4 de 6 votaram”), aí sim entra a barra fina.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resumo -->
+  <section class="bloco" aria-labelledby="t7">
+    <h2 id="t7">Resumo: a mensagem escolhe a forma</h2>
+    <div class="cartao">
+      <table class="tabela resumo">
+        <thead><tr><th>Mensagem</th><th>Forma no Formandos</th><th>Evitar</th></tr></thead>
+        <tbody>
+          <tr><td>Comparar opções (ranking)</td><td>Barras horizontais ordenadas, número na ponta, eixo no zero</td><td>Pizza, rosca, 3D</td></tr>
+          <tr><td>Um valor perto de uma meta (“X de Y”)</td><td>Número grande + barra de progresso fina</td><td>Velocímetro, rosca de progresso</td></tr>
+          <tr><td>Algo pede ação</td><td>Só o número, com link</td><td>Qualquer gráfico</td></tr>
+          <tr><td>Parte de um todo, 2 ou 3 partes que somam 100%</td><td>Barra empilhada (pizza só se for preciso)</td><td>Pizza com mais de 3 fatias</td></tr>
+          <tr><td>Mudança no tempo (ainda não existe no site)</td><td>Linha</td><td>Barras para séries longas</td></tr>
+        </tbody>
+      </table>
+      <p class="porque" style="margin-top:16px">Quando a pizza pode servir: Spence e Lewandowsky (1991) mostram que ela empata com a barra para ler <strong>proporções</strong> simples, como “essas duas juntas passam da metade?”. A regra não é “pizza nunca”. A regra é “pizza só para parte de um todo, com poucas fatias”.</p>
+    </div>
+  </section>
+
+  <footer>
+    Fontes: Cleveland e McGill (1984); Heer e Bostock (2010); Spence e Lewandowsky (1991); Skau e Kosara (2016); Munzner (2014); Correll, Bertini e Franconeri (2020); Few (2006, 2007); FT Visual Vocabulary; W3C WAI. Referências completas em <code>docs/adr/0027-graficos-pela-mensagem.md</code>.
+  </footer>
+</main>
+
+<div class="dica" id="dica" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, props = {}, filhos = []) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "texto") n.textContent = v;
+      else if (k === "estilo") Object.assign(n.style, v);
+      else n.setAttribute(k, v);
+    }
+    for (const f of filhos) n.append(f);
+    return n;
+  };
+  const SVG = "http://www.w3.org/2000/svg";
+  const s = (tag, attrs = {}) => {
+    const n = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    return n;
+  };
+  const CORES = ["--c1", "--c2", "--c3", "--c4", "--c5", "--c6"].map((c) => `var(${c})`);
+
+  // Tema
+  const botaoTema = $("#tema");
+  const aplicarTema = (escuro) => {
+    document.documentElement.dataset.tema = escuro ? "escuro" : "claro";
+    botaoTema.textContent = escuro ? "Tema claro" : "Tema escuro";
+    botaoTema.setAttribute("aria-pressed", String(escuro));
+  };
+  aplicarTema(matchMedia("(prefers-color-scheme: dark)").matches);
+  botaoTema.onclick = () => aplicarTema(document.documentElement.dataset.tema !== "escuro");
+
+  // Dica (tooltip): mostra o valor ao passar o mouse ou focar com o teclado.
+  const dica = $("#dica");
+  const mostrarDica = (alvo, titulo, linha, ev) => {
+    dica.replaceChildren(el("strong", { texto: linha }), el("span", { texto: titulo }));
+    dica.style.display = "block";
+    const r = alvo.getBoundingClientRect();
+    const x = ev && ev.clientX ? ev.clientX : r.left + r.width / 2;
+    const y = ev && ev.clientY ? ev.clientY : r.top;
+    dica.style.left = Math.min(innerWidth - 250, x + 12) + "px";
+    dica.style.top = (y - 56) + "px";
+  };
+  const esconderDica = () => (dica.style.display = "none");
+  const comDica = (n, titulo, linha) => {
+    n.tabIndex = 0;
+    n.addEventListener("pointermove", (e) => mostrarDica(n, titulo, linha, e));
+    n.addEventListener("pointerleave", esconderDica);
+    n.addEventListener("focus", () => mostrarDica(n, titulo, linha));
+    n.addEventListener("blur", esconderDica);
+  };
+
+  const pct = (v, t) => Math.round((v / t) * 100);
+
+  // Barras horizontais. min = início do eixo (0 é o certo).
+  function barras(alvo, dados, { total, min = 0, max, rotuloValor, apagar } = {}) {
+    const topo = max ?? Math.max(...dados.map((d) => d.v));
+    const caixa = el("div", { class: "barras" });
+    for (const d of dados) {
+      const largura = Math.max(0, ((d.v - min) / (topo - min)) * 100);
+      const texto = rotuloValor ? rotuloValor(d) : `${d.v} · ${pct(d.v, total)}%`;
+      const linha = el("div", { class: "linha", "aria-label": `${d.nome}: ${texto}` });
+      const barra = el("div", { class: "barra" + (apagar && apagar(d) ? " apagada" : "") });
+      // A área da barra (sem o rótulo) vai até 80% da linha, para o número caber na ponta.
+      barra.style.width = `calc(${largura} * 0.8%)`;
+      linha.append(barra, el("span", { class: "valor", texto }));
+      comDica(linha, d.nome, texto);
+      caixa.append(el("div", { class: "rotulo", texto: d.nome }), linha);
+    }
+    alvo.replaceChildren(caixa);
+  }
+
+  // Pizza em SVG, com legenda (sem números, como costuma aparecer).
+  function pizza(alvo, dados, { tamanho = 220, titulo } = {}) {
+    const total = dados.reduce((a, d) => a + d.v, 0);
+    const r = tamanho / 2, cx = r, cy = r;
+    const svg = s("svg", { viewBox: `0 0 ${tamanho} ${tamanho}`, width: tamanho, height: tamanho, role: "img", "aria-label": titulo || "Gráfico de pizza" });
+    let a0 = -Math.PI / 2;
+    dados.forEach((d, i) => {
+      const a1 = a0 + (d.v / total) * Math.PI * 2;
+      const grande = a1 - a0 > Math.PI ? 1 : 0;
+      const p = s("path", {
+        d: `M${cx},${cy} L${cx + r * Math.cos(a0)},${cy + r * Math.sin(a0)} A${r},${r} 0 ${grande} 1 ${cx + r * Math.cos(a1)},${cy + r * Math.sin(a1)} Z`,
+        fill: CORES[i % CORES.length], stroke: "var(--superficie)", "stroke-width": 2,
+      });
+      a0 = a1;
+      svg.append(p);
+    });
+    const leg = el("ul", { class: "legenda" });
+    dados.forEach((d, i) => leg.append(el("li", {}, [el("span", { class: "cor", estilo: { background: CORES[i % CORES.length] } }), el("span", { texto: d.nome })])));
+    const envolve = el("div", { estilo: { display: "flex", flexDirection: "column", alignItems: "center" } }, [svg]);
+    alvo.replaceChildren(envolve, leg);
+  }
+
+  // ---------- 1. Teste ----------
+  const LOCAL = [ // ordem do catálogo, como uma pizza costuma vir
+    { nome: "Clube", v: 13 }, { nome: "Restaurante", v: 9 }, { nome: "Sítio", v: 14 },
+    { nome: "Casa de shows", v: 12 }, { nome: "Salão de festas", v: 15 }, { nome: "Espaço ao ar livre", v: 7 },
+  ];
+  const BUFFET = [
+    { nome: "Coquetel volante", v: 12 }, { nome: "Churrasco", v: 13 }, { nome: "Massas e risotos", v: 8 },
+    { nome: "Buffet completo com bebidas", v: 14 }, { nome: "Comida de boteco", v: 6 }, { nome: "Jantar servido à mesa", v: 11 },
+  ];
+  const segundo = (dados) => [...dados].sort((a, b) => b.v - a.v)[1].nome;
+  const ordenado = (dados) => [...dados].sort((a, b) => b.v - a.v);
+  const somar = (dados) => dados.reduce((a, d) => a + d.v, 0);
+
+  const area = $("#teste");
+  const resultados = [];
+  function rodada(etapa) {
+    const ehPizza = etapa === 0;
+    const dados = ehPizza ? LOCAL : BUFFET;
+    const titulo = ehPizza ? "Enquete A · Onde fazer a festa?" : "Enquete B · Qual buffet?";
+    const grafico = el("div");
+    const opcoes = el("div", { class: "opcoes" });
+    area.replaceChildren(
+      el("p", { class: "sub", texto: `Rodada ${etapa + 1} de 2 · ${ehPizza ? "pizza" : "barras do site"}` }),
+      el("h3", { texto: titulo }),
+      grafico,
+      el("p", { estilo: { marginTop: "14px", fontWeight: "600" }, texto: "Qual opção ficou em 2º lugar?" }),
+      opcoes,
+    );
+    if (ehPizza) pizza(grafico, dados, { titulo });
+    else barras(grafico, ordenado(dados), { total: somar(dados) });
+    const inicio = performance.now();
+    // Botões em ordem alfabética, para não entregar a resposta.
+    [...dados].sort((a, b) => a.nome.localeCompare(b.nome)).forEach((d) => {
+      const b = el("button", { type: "button", texto: d.nome });
+      b.onclick = () => {
+        resultados.push({ forma: ehPizza ? "Pizza" : "Barras ordenadas", segundos: (performance.now() - inicio) / 1000, acertou: d.nome === segundo(dados), certo: segundo(dados), dados });
+        etapa === 0 ? rodada(1) : fim();
+      };
+      opcoes.append(b);
+    });
+  }
+  function fim() {
+    const t = el("table", { class: "tabela resultado-teste" });
+    t.append(el("thead", {}, [el("tr", {}, [el("th", { texto: "Forma" }), el("th", { class: "n", texto: "Tempo" }), el("th", { texto: "Resposta" })])]));
+    const corpo = el("tbody");
+    for (const r of resultados) {
+      corpo.append(el("tr", {}, [
+        el("td", { texto: r.forma }),
+        el("td", { class: "n", texto: r.segundos.toFixed(1).replace(".", ",") + " s" }),
+        el("td", { texto: r.acertou ? "✓ Acertou" : `✕ Errou (era ${r.certo})` }),
+      ]));
+    }
+    t.append(corpo);
+    const [p, b] = resultados;
+    const totalP = somar(p.dados);
+    const v = ordenado(p.dados);
+    const nota = el("p", { class: "porque" });
+    nota.append(
+      "Na pizza, 2º e 3º lugar eram ", el("strong", { texto: `${v[1].nome} (${v[1].v} votos, ${pct(v[1].v, totalP)}%)` }),
+      " e ", el("strong", { texto: `${v[2].nome} (${v[2].v} votos, ${pct(v[2].v, totalP)}%)` }),
+      ". A diferença de 1 voto vira alguns graus de ângulo, e o olho não separa isso. Nas barras ordenadas, a posição já diz a resposta e o número confirma.",
+    );
+    const nota2 = el("p", { class: "porque", texto: "E se a pizza ganhar números em cada fatia? Aí quem faz o trabalho é a tabela, não a pizza. Para validar de verdade, rode este mesmo teste com 3 a 5 formandos (proposta da ADR-0027)." });
+    const denovo = el("button", { type: "button", texto: "Refazer o teste" });
+    denovo.onclick = () => { resultados.length = 0; rodada(0); };
+    area.replaceChildren(el("h3", { texto: "Seu resultado" }), t, nota, nota2, denovo);
+  }
+  $("#comecar").onclick = () => rodada(0);
+
+  // ---------- 2. Múltipla escolha ----------
+  const RESPONDERAM = 50;
+  const MULTI = [
+    { nome: "DJ", v: 41 }, { nome: "Open bar", v: 35 }, { nome: "Fotógrafo", v: 29 },
+    { nome: "Cabine de fotos", v: 18 }, { nome: "Banda ao vivo", v: 9 },
+  ];
+  const somaPct = MULTI.reduce((a, d) => a + pct(d.v, RESPONDERAM), 0);
+  $("#soma").textContent = `${somaPct}%`;
+  pizza($("#pizza-multi"), MULTI, { tamanho: 200, titulo: "Pizza da enquete de múltipla escolha" });
+  $("#dj-pizza").textContent = `${pct(41, somar(MULTI))}%`;
+  barras($("#barras-multi"), MULTI, { total: RESPONDERAM, max: RESPONDERAM, rotuloValor: (d) => `${d.v} · ${pct(d.v, RESPONDERAM)}%` });
+
+  // ---------- 3. Ordem + tabela + texto do leitor de tela ----------
+  let estaOrdenado = false;
+  const desenharOrdem = () => {
+    const dados = estaOrdenado ? ordenado(BUFFET) : BUFFET;
+    barras($("#barras-ordem"), dados, { total: somar(BUFFET) });
+    const t = el("table", { class: "tabela" });
+    t.append(el("thead", {}, [el("tr", {}, [el("th", { texto: "Opção" }), el("th", { class: "n", texto: "Votos" }), el("th", { class: "n", texto: "%" })])]));
+    const corpo = el("tbody");
+    for (const d of dados) corpo.append(el("tr", {}, [el("td", { texto: d.nome }), el("td", { class: "n", texto: String(d.v) }), el("td", { class: "n", texto: pct(d.v, somar(BUFFET)) + "%" })]));
+    t.append(corpo);
+    $("#tabela-ordem").replaceChildren(t);
+    $("#falado").textContent = "“Resultados da enquete. " + ordenado(BUFFET).map((d) => `${d.nome}: ${d.v} votos (${pct(d.v, somar(BUFFET))}%)`).join("; ") + ".”";
+  };
+  $("#ordem").onclick = (e) => {
+    estaOrdenado = !estaOrdenado;
+    e.currentTarget.setAttribute("aria-pressed", String(estaOrdenado));
+    e.currentTarget.textContent = estaOrdenado ? "Voltar para a ordem do catálogo" : "Ordenar da mais votada para a menos votada";
+    desenharOrdem();
+  };
+  $("#ver-tabela").onclick = (e) => {
+    const tab = $("#tabela-ordem"), graf = $("#barras-ordem");
+    const mostrar = tab.hidden;
+    tab.hidden = !mostrar; graf.hidden = mostrar;
+    e.currentTarget.setAttribute("aria-pressed", String(mostrar));
+    e.currentTarget.textContent = mostrar ? "Ver como gráfico" : "Ver como tabela";
+  };
+  desenharOrdem();
+
+  // ---------- 4. Eixo cortado ----------
+  const APERTADA = [{ nome: "Sexta-feira", v: 52 }, { nome: "Sábado", v: 48 }];
+  barras($("#cortado"), APERTADA, { total: 100, min: 45 });
+  barras($("#zero"), APERTADA, { total: 100 });
+
+  // ---------- 5. Velocímetro ----------
+  (() => {
+    const L = 240, A = 140, cx = L / 2, cy = 120, r = 95, pago = 0.6;
+    const svg = s("svg", { viewBox: `0 0 ${L} ${A}`, width: L, height: A, role: "img", "aria-label": "Velocímetro de pagamento" });
+    const arco = (de, ate, cor, w) => {
+      const p0 = Math.PI * (1 - de), p1 = Math.PI * (1 - ate);
+      return s("path", { d: `M${cx + r * Math.cos(p0)},${cy - r * Math.sin(p0)} A${r},${r} 0 0 1 ${cx + r * Math.cos(p1)},${cy - r * Math.sin(p1)}`, fill: "none", stroke: cor, "stroke-width": w });
+    };
+    svg.append(arco(0, 1, "var(--trilho)", 22), arco(0, pago, "var(--serie)", 22));
+    for (let i = 0; i <= 10; i++) {
+      const a = Math.PI * (1 - i / 10);
+      svg.append(s("line", { x1: cx + (r - 16) * Math.cos(a), y1: cy - (r - 16) * Math.sin(a), x2: cx + (r - 24) * Math.cos(a), y2: cy - (r - 24) * Math.sin(a), stroke: "var(--eixo)", "stroke-width": 1 }));
+    }
+    const ap = Math.PI * (1 - pago);
+    svg.append(
+      s("line", { x1: cx, y1: cy, x2: cx + (r - 30) * Math.cos(ap), y2: cy - (r - 30) * Math.sin(ap), stroke: "var(--texto)", "stroke-width": 3, "stroke-linecap": "round" }),
+      s("circle", { cx, cy, r: 6, fill: "var(--texto)" }),
+    );
+    $("#velocimetro").replaceChildren(el("div", { estilo: { display: "flex", justifyContent: "center" } }, [svg]));
+  })();
+
+  // ---------- 6. Uma barra só ----------
+  barras($("#uma-barra"), [{ nome: "Dúvidas sem resposta", v: 3 }], { rotuloValor: (d) => String(d.v) });
+})();
+</script>
+</body>
+</html>
