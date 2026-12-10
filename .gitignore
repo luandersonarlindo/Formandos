@@ -50,3 +50,7 @@ scripts/teste/.tmp/
 
 # backups locais do banco (pg_dump), com dados de pessoas
 /db/backups/
+
+# Documentos de referência de outros grupos (não publicar)
+docs/referencias/modelo/
+docs/referencias/image2.jpeg
