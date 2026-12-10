@@ -78,7 +78,7 @@ Antes de desenhar qualquer gráfico, escrever em uma frase a pergunta que ele re
    - A barra tem escala de 0 a 100% e nunca passa disso (`Math.min(100, …)` no caixa).
    - **Quando o texto ao lado já diz o número, a barra fica fora da leitura** (`aria-hidden`), para o leitor de tela não repetir a informação. Quando a barra é a única forma de ler o dado, ela tem `aria-label`.
 3. **Indicadores do Início:** número com link, e barra só quando existe um total. "Dúvidas sem resposta" não tem total, então mostra só o número. A mensagem é "tem coisa para fazer", não "quanto do total".
-4. **Votos da enquete, admin:** a mensagem principal é **conferir quem votou em quê**. Por isso a tela é uma lista, com a contagem, uma barra fina e os nomes de cada opção. As opções ficam na ordem do catálogo, com o selo "Mais votada", para a comissão achar cada opção no mesmo lugar em que ela aparece na votação.
+4. **Votos da enquete, admin:** a mensagem principal é **conferir quem votou em quê**. Por isso a tela é uma lista, com a contagem, uma barra fina e os nomes de cada opção. As opções vêm da mais votada para a menos votada, como no relatório, e no empate segue a ordem do catálogo. O selo "Mais votada" continua. (Primeiro a tela seguia a ordem do catálogo; o dono pediu para ordenar em 2026-12-09.)
 5. **Vitrine:** as barras são um exemplo animado, marcado como "Exemplo ilustrativo". Não são dados reais.
 
 ### 3. Regras para gráficos novos
@@ -101,7 +101,7 @@ Antes de desenhar qualquer gráfico, escrever em uma frase a pergunta que ele re
 | Velocímetro ou rosca para "quanto já paguei" | Ocupa mais espaço e mostra menos. Ler um arco é menos preciso do que ler o comprimento de uma barra (Few, bullet graph). |
 | Só tabela, sem gráfico | A tabela é exata, mas não mostra de imediato quem ganhou e por quanto. Ela fica como alternativa ("Ver como tabela"), não como forma principal. |
 | Gráfico de pontos (dot plot), recomendado por Cleveland | É tão preciso quanto a barra, mas menos conhecido pela turma. A barra horizontal tem a mesma precisão e é mais familiar. |
-| Ordenar as opções também na tela de votos do admin | Lá a tarefa é conferir nomes, e manter a ordem do catálogo ajuda a achar cada opção. O selo "Mais votada" já aponta a vencedora. Dá para rever se a comissão pedir. |
+| Manter a ordem do catálogo na tela de votos do admin | Ajudava a achar cada opção, mas deixava a tela diferente do relatório. O dono preferiu a mesma regra nas duas: ordenar por votos. |
 
 ## Consequências
 

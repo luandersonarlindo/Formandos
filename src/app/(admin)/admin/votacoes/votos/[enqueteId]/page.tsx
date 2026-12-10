@@ -72,6 +72,9 @@ export default async function VotosEnquetePage(
   const jaVotaram = dados.votaram.length;
   const totalMembros = jaVotaram + dados.naoVotaram.length;
   const maisVotos = Math.max(0, ...dados.opcoes.map((o) => o.votos));
+  // Resultado da mais votada para a menos votada (ADR-0027). O sort é estável:
+  // no empate vale a ordem do catálogo.
+  const opcoesPorVotos = [...dados.opcoes].sort((a, b) => b.votos - a.votos);
   const decidida = dados.decisao.length > 0;
   const escolhas = dados.opcoes.filter((o) => dados.decisao.includes(o.id)).map((o) => o.texto);
   // Sem decisão, já marca a mais votada (ou as empatadas) como sugestão.
@@ -315,7 +318,7 @@ export default async function VotosEnquetePage(
           nomes ficam à vista (sem recolher) para a comissão conferir quem votou. */}
       <h2 className="mt-8 text-lg font-semibold">Resultado</h2>
       <div data-grupo className="mt-3 divide-y rounded-xl border">
-        {dados.opcoes.map((o) => {
+        {opcoesPorVotos.map((o) => {
           const lider = maisVotos > 0 && o.votos === maisVotos;
           const escolhida = dados.decisao.includes(o.id);
           return (
