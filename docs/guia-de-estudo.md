@@ -302,6 +302,7 @@ Pontos-chave:
 - Implementado em `grafico-enquete.tsx`: barras horizontais por opção, ordenadas da mais votada para a menos votada, com valor e percentual na ponta. Evite gráfico de pizza com muitas fatias.
 - A cor da barra foi validada com o validador de paleta da skill `dataviz` para tema claro e escuro (`--viz-serie-1` em `globals.css`).
 - Todo gráfico precisa de uma alternativa: a página traz "Ver como tabela" para cada enquete.
+- O porquê de cada escolha, com as pesquisas (Cleveland e McGill, Few, Munzner e outros), está na ADR-0027 (`docs/adr/0027-graficos-pela-mensagem.md`).
 
 ### 3.9 Regras de negócio específicas do app
 - **Enquete de seleção única:** um voto por usuário por enquete. Ao votar de novo, substitui o anterior.
